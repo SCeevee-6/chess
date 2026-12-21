@@ -1,4 +1,4 @@
-// Focused finite test for the one remaining five-ply history.
+// Historical finite-depth experiment. graph.cpp now proves the full cycle.
 #define main opening_main
 #include "../opening/survival.cpp"
 #undef main

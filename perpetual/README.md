@@ -1,6 +1,6 @@
 # Earliest perpetual checking from the standard array
 
-**The minimum setup length is five plies.** Here the players cooperate during setup. From that point on, the player to move has to give a non-mating check every turn against every legal reply. The first check can be Black's third move. This is a computational result about a specific strategy class. No claim of historical priority is intended.
+**The minimum setup length is five plies. Exactly 53 of the 4,865,609 legal five-ply histories qualify, reaching 13 distinct positions.** Here the players cooperate during setup. From that point on, the player to move has to give a non-mating check every turn against every legal reply. The first check can be Black's third move. This is a computational result about a specific strategy class. No claim of historical priority is intended.
 
 The test uses ordinary move legality with play continued past draw adjudication for analysis. A mating move is excluded so a forced win by immediate mate cannot count as perpetual checking. A closed checking strategy guarantees at least a draw under ordinary repetition rules. It need not be the best move, and does not show that the opponent can draw.
 
@@ -25,19 +25,25 @@ Let C(0) contain every position. A position belongs to C(h+1) if some legal chec
 
 Thus even nine consecutive non-mating checks cannot be guaranteed from any setup shorter than five plies. Together with the cyclic witness this settles the minimum. This lower bound depends on the C++ move generator and the exhaustive run.
 
-## The 76 survivors at five plies
+## Complete classification at five plies
 
-* [histories.txt](histories.txt) contains 52 histories reaching 12 distinct roots, each with all 32 pieces. [strategy.json](strategy.json) maps each of 67 Black-to-move positions to a legal check. [verify.py](verify.py) uses python-chess to check every root, every chosen move, and all 77 reply edges. Eight states have multiple replies. Every successor is in the same finite set. This closure proves unlimited checking without a horizon assumption. The keys omit move counters and normalize unusable en passant targets.
-* [short.txt](short.txt) gives 23 more histories and the first failed check count for each. [refine.cpp](refine.cpp) verifies these failures at 10 through 12 checks.
-* [remaining.txt](remaining.txt) contains **1.g4 e6 2.g5 Bc5 3.g6**. [long.cpp](long.cpp) verifies at least 20 checks using a table of proven lower and upper bounds, with full board comparisons on lookup. Its finite result leaves perpetual checking unresolved. Therefore the total is 52 or 53 histories. The similar line with 1...e5 is among the certified positives.
+Of the 76 histories surviving nine rounds, 16 fail at ten checks, six at eleven and one at twelve. The replay checks each failure in [short.txt](short.txt). It also compares the full multiset of 76 histories against the union of those 23 and the 53 in [histories.txt](histories.txt).
+
+All 13 positive roots still have 32 pieces. [strategy.json](strategy.json) maps 131 Black-to-move boards to legal checks. [verify.py](verify.py) uses python-chess to verify the openings and every edge of the policy. There are 228 reply edges and 54 states with multiple replies. Every chosen check has at least one legal reply. Every reply leads to another board in the policy. This proves indefinite checking by induction. The keys include turn, castling rights and usable en passant targets.
+
+### The last case
+
+After **1.g4 e6 2.g5 Bc5 3.g6**, play begins **3...Bxf2+ 4.Kxf2 Qh4+**. Black must cover 5.Ke3, 5.Kf3 and 5.Kg2. The policy for this opening alone reaches 59 positions with 141 possible reply edges. The earlier bounded search in [long.cpp](long.cpp) and its input [remaining.txt](remaining.txt) are retained for comparison. The cyclic proof settles this case.
+
+[graph.cpp](graph.cpp) expands checking positions in breadth-first order. Each check links to the whole set of positions after White's legal replies. Short escape tests discard unpromising checks. After each layer, start with all expanded positions and repeatedly remove any position without a check whose entire nonempty reply set remains inside. A reply outside the expanded graph invalidates that check for this iteration. If the root survives, take one such check per reachable position. If it fails, expand further. Failure within the graph alone gives no negative conclusion.
+
+For the last case the root survives after expanding 4,332 positions. [build.py](build.py) merges the resulting policies and removes unreachable rows. The separate checker validates the merged policy directly.
 
 ## Reproduction
 
 Run from this directory with GCC supporting C++20, Bash, Python 3.12 and `chess==2.0.0`.
 
-- `python3 verify.py` checks the positive certificate alone. It requires no C++ build.
-- `bash run.sh` also repeats the exhaustive search, checks the partition of the survivors and verifies the deeper results. Allow roughly 1 GiB of RAM.
-- `python3 build.py` optionally regenerates a strategy from the positive histories by testing for cycles on the current path. Run the verifier afterwards. Move ordering can affect the policy.
-- To test another horizon for the remaining setup, compile `g++ -std=c++20 -O3 -march=native long.cpp -o /tmp/checks` and run `/tmp/checks 21`. Cost grows quickly.
+- `python3 verify.py` checks the positive certificate without a C++ build.
+- `bash run.sh` also repeats the exhaustive screen, checks the partition and the negative results, then regenerates and compares the entire policy.
 
-The C++ experiments reuse [the opening move generator](../opening/survival.cpp). Only the positive certificates have a separate Python proof checker. Increasing the horizon cannot certify an infinite strategy on its own.
+The C++ searches use [the opening move generator](../opening/survival.cpp). The counts through nine checks were also reproduced with the checking-move filter disabled by changing `b.gen(c, a, true)` in screen.cpp to `b.gen(c, a, false)`. This cross-check shares the underlying move generator. Only the positive certificates have a separate Python proof checker.

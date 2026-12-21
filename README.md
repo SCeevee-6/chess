@@ -4,7 +4,8 @@ The long-term question is whether White or Black can force a win from the standa
 
 | Experiment | Result | Scope |
 | --- | --- | --- |
-| [Perpetual check](perpetual/) | Five setup plies are necessary and sufficient to begin a forced perpetual check. | Cooperative setup, then adversarial play. Checkmate is excluded from the objective. |
+| [Perpetual check](perpetual/) | Exactly 53 five-ply histories permit forced perpetual check. No shorter setup suffices. | Cooperative setup, then adversarial play. Checkmate is excluded from the objective. |
+| [Entry obstruction](entry/) | Either player can permanently avoid both saved families. | Exact pawn-removal times of three White moves and four Black moves. |
 | [Pawn walls](fortress/) | A king shuffle guarantees a draw for either color in a family with 24 pieces. | One reachable example with a cooperative mating continuation. |
 | [Opening survival](opening/) | Each player can avoid mate through the opponent's seventh move. | Starts at the initial array. Finite horizon only. |
 
@@ -20,6 +21,7 @@ Full computational checks also require Bash and a C++20 compiler with GCC extens
 ```sh
 (cd perpetual && bash run.sh)
 (cd opening && bash run.sh)
+(cd entry && bash run.sh)
 ```
 
-The central missing step is to force entry into a certified safe set from the starting position. A cooperative line proves reachability only. For a fixed defending color, a backward search may add a defender position with one safe move or a nonterminal opponent position whose every legal move is safe. Drawn terminal positions and wins for the defender are also safe. The two colors need separate guarantees.
+The two certified families cannot by themselves settle the opening via forced entry. Either player can make both unreachable, even at substantial material cost. A proof from the initial array would have to cover the resulting play as well. The checking graph gives one reusable test for future candidate positions. Every chosen move must survive every legal reply inside the certified set or reach a proved safe terminal outcome.

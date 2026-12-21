@@ -1,0 +1,6 @@
+White retain 2 moves, leaves by ply [(3, 444)]
+First failed check horizon and history count [(1, 19)]
+White remove 3 moves, leaves by ply [(3, 2), (5, 364)]
+Black retain 3 moves, leaves by ply [(6, 10743)]
+First failed check horizon and history count [(1, 389), (2, 18), (3, 12)]
+Black remove 4 moves, leaves by ply [(3, 5), (4, 182), (5, 45), (6, 5763), (7, 42), (8, 3070)]

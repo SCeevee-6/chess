@@ -29,7 +29,7 @@ Thus even nine consecutive non-mating checks cannot be guaranteed from any setup
 
 * [histories.txt](histories.txt) contains 52 histories reaching 12 distinct roots, each with all 32 pieces. [strategy.json](strategy.json) maps each of 67 Black-to-move positions to a legal check. [verify.py](verify.py) uses python-chess to check every root, every chosen move, and all 77 reply edges. Eight states have multiple replies. Every successor is in the same finite set. This closure proves unlimited checking without a horizon assumption. The keys omit move counters and normalize unusable en passant targets.
 * [short.txt](short.txt) gives 23 more histories and the first failed check count for each. [refine.cpp](refine.cpp) verifies these failures at 10 through 12 checks.
-* [remaining.txt](remaining.txt) contains **1.g4 e6 2.g5 Bc5 3.g6**. [long.cpp](long.cpp) verifies at least 19 checks using a table of proven lower and upper bounds, with full board comparisons on lookup. Its finite result leaves perpetual checking unresolved. Therefore the total is 52 or 53 histories. The similar line with 1...e5 is among the certified positives.
+* [remaining.txt](remaining.txt) contains **1.g4 e6 2.g5 Bc5 3.g6**. [long.cpp](long.cpp) verifies at least 20 checks using a table of proven lower and upper bounds, with full board comparisons on lookup. Its finite result leaves perpetual checking unresolved. Therefore the total is 52 or 53 histories. The similar line with 1...e5 is among the certified positives.
 
 ## Reproduction
 
@@ -38,6 +38,6 @@ Run from this directory with GCC supporting C++20, Bash, Python 3.12 and `chess=
 - `python3 verify.py` checks the positive certificate alone. It requires no C++ build.
 - `bash run.sh` also repeats the exhaustive search, checks the partition of the survivors and verifies the deeper results. Allow roughly 1 GiB of RAM.
 - `python3 build.py` optionally regenerates a strategy from the positive histories by testing for cycles on the current path. Run the verifier afterwards. Move ordering can affect the policy.
-- To test another horizon for the remaining setup, compile `g++ -std=c++20 -O3 -march=native long.cpp -o /tmp/checks` and run `/tmp/checks 20`. Cost grows quickly.
+- To test another horizon for the remaining setup, compile `g++ -std=c++20 -O3 -march=native long.cpp -o /tmp/checks` and run `/tmp/checks 21`. Cost grows quickly.
 
 The C++ experiments reuse [the opening move generator](../opening/survival.cpp). Only the positive certificates have a separate Python proof checker. Increasing the horizon cannot certify an infinite strategy on its own.

@@ -1,0 +1,6 @@
+__pycache__/
+opening/survival
+opening/probe
+opening/control
+perpetual/classify
+*.o

@@ -1,5 +1,7 @@
 # Checks from the starting position
 
+The five-move first-check result and all four openings appear in earlier sources. See [prior work](../PRIOR_WORK.md) for the historical record and the scope of our verification.
+
 The two sides play adversarially throughout. A check can involve sacrificing the queen, so success here says little about which opening gives the best game. The results concern legal move sequences. There is no engine evaluation.
 
 ## First check from the opening

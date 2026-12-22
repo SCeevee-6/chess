@@ -1,5 +1,7 @@
 # Earliest perpetual checking from the standard array
 
+Sam Loyd’s historical construction reaches the same deadline. See [prior work](../PRIOR_WORK.md) for the source and its match in the enumeration.
+
 **The minimum setup length is five plies. Exactly 53 of the 4,865,609 legal five-ply histories qualify, reaching 13 distinct positions.** Here the players cooperate during setup. From that point on, the player to move has to give a non-mating check every turn against every legal reply. The first check can be Black's third move. This is a computational result about a specific strategy class. No claim of historical priority is intended.
 
 The test uses ordinary move legality with play continued past draw adjudication for analysis. A mating move is excluded so a forced win by immediate mate cannot count as perpetual checking. A closed checking strategy guarantees at least a draw under ordinary repetition rules. It need not be the best move, and does not show that the opponent can draw.

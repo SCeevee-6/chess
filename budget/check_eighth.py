@@ -1,4 +1,4 @@
-"""Verify the top two plies after 1.e3, then replay each defense with C++."""
+"""Verify the opening coverage after 1.e3, then replay the subtrees with C++."""
 import concurrent.futures
 import os
 from pathlib import Path
@@ -25,18 +25,38 @@ for line in Path("eighth.txt").read_text().splitlines():
     assert int(leaves) > 0
     rows[reply] = line
 
+# Split 1...e6 one level further to keep the workers independent.
 assert set(rows) == expected - {"e7e6"}
+b.push_uci("e7e6")
+assert not b.is_check()
+b.push_uci("d1f3")
+seconds = {m.uci() for m in b.legal_moves}
+assert len(seconds) == 30
+qf3 = {}
+for line in Path("qf3.txt").read_text().splitlines():
+    status, move, leaves = line.split()
+    assert status == "defend" and move in seconds and move not in qf3
+    b.push_uci(move)
+    assert not b.is_check()
+    b.pop()
+    assert int(leaves) > 0
+    qf3[move] = line
+assert set(qf3) == seconds
 
 
-def replay(reply):
-    result = subprocess.run([sys.argv[1], reply], capture_output=True, text=True, check=True)
-    if result.stdout.strip() != rows[reply]:
-        raise ValueError((reply, result.stdout, rows[reply]))
-    print("verified", rows[reply], flush=True)
+def replay(task):
+    executable, move, expected_line = task
+    result = subprocess.run([executable, move], capture_output=True, text=True, check=True)
+    if result.stdout.strip() != expected_line:
+        raise ValueError((move, result.stdout, expected_line))
+    print("verified", expected_line, flush=True)
 
 
 if sys.argv[1] == "--list":
-    print("Legal first replies and second moves verified. Deeper subtrees not replayed.")
+    print("All 20 replies and 30 continuations after 2.Qf3 covered. Deeper subtrees not replayed.")
 else:
+    tasks = [(sys.argv[1], m, line) for m, line in rows.items()]
+    tasks += [(sys.argv[2], m, line) for m, line in qf3.items()]
+    tasks.sort(key=lambda t: int(t[2].split()[-1]), reverse=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=int(os.environ.get("JOBS", 2))) as pool:
-        list(pool.map(replay, sorted(rows)))
+        list(pool.map(replay, tasks))

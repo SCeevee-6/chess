@@ -29,22 +29,29 @@ For Black we ask a different question. When can Black guarantee **a check of its
 | a3, a4, b3, b4, Nf3, Nh3, h3, h4 | 5 |
 | Na3, Nc3, c4, d4, e4, g4 | 6 |
 | c3, g3 | 7 |
-| e3 | At least 8 |
+| e3 | At least 9 |
 
-Only **1.e3** allows White to avoid check through Black's seventh move. The defense after 1.e3 and the White strategy that gives the first check of the game are separate. We have not proved that a single strategy achieves both.
+**1.e3 is the unique opening that lets White prevent check through Black's seventh move. It also works through Black's eighth.** Thus Black needs at least nine moves to guarantee a check against arbitrary play. Whether nine suffice is open here.
 
-### Which Black replies work against 1.e3?
+### White's defense through move eight
 
-The move **1...e6** remains under investigation. Against the other 19 replies, White has the following defense through Black's eighth turn. Each second move is followed by a strategy that depends on Black's later play.
+After 1.e3, use the following table. Each second move is followed by a strategy that depends on Black's later play.
 
 | Black's first move | White's second move |
 | --- | --- |
 | Na6 or Nc6 | Bd3 |
 | c5 | Be2 |
 | e5 | Nf3 |
-| The 15 remaining replies other than e6 | g3 |
+| e6 | Qf3 |
+| All other replies | g3 |
 
-The [eighth-move search](eighth.cpp) handles the replies separately. It tries candidate second moves in order. After fixing the first three plies it uses the same defense recurrence as [deny.cpp](deny.cpp) for Black's seven remaining turns. The [log](eighth.txt) gives Black's first move, White's successful reply and visits to the last level, including trials that failed. The sum is 8,260,556,298 visits, including transpositions. [check_eighth.py](check_eighth.py) confirms the opening coverage and move legality using python-chess, then recomputes the subtrees with C++.
+The [eighth-move search](eighth.cpp) handles 19 replies separately. It tries candidate second moves in order. After fixing the first three plies it uses the same defense recurrence as [deny.cpp](deny.cpp) for Black's seven remaining turns. The [log](eighth.txt) gives Black's first move, White's successful reply and visits to the last level, including trials that failed. The sum is 8,260,556,298 visits, including transpositions.
+
+After **1.e3 e6 2.Qf3**, [qf3.cpp](qf3.cpp) splits the search again. For each of [30 Black replies](qf3.txt), it rejects an immediate check and finds a White response that prevents checks on Black moves three through eight. The 30 independent searches made 1,059,601,839 last-level visits. The two stages together made **9,320,158,137 last-level visits**. Transpositions and failed trials can count more than once.
+
+[check_eighth.py](check_eighth.py) uses python-chess to check coverage of all 20 first replies, White's listed responses and the 30 second replies after 2.Qf3. It then runs C++ to recompute the 49 subtrees. Python does not independently replay those deeper subtrees.
+
+As a cross-check, a single search from 1.e3 e6 also selected 2.Qf3 without being given this move. It made [2,471,411,400 last-level visits](direct.txt) with one shared cache, including earlier trials. To repeat just this cross-check, compile `g++ -O3 -std=c++20 -march=native eighth.cpp -o /tmp/eighth` and run `/tmp/eighth e7e6 | diff -u direct.txt -`. This is the same C++ recurrence with a different division of the work.
 
 ### Verification
 
@@ -61,12 +68,12 @@ Pick an attacker. Count **all** moves by that player that do not give check, inc
 
 | Allowed non-checking moves by the attacker | Checks Black can limit White to | Checks White can limit Black to |
 | ---: | ---: | ---: |
-| 5 | 1 | 0 |
-| 6 | 1 | 0 |
+| 0 to 3 | 0 | 0 |
+| 4 to 6 | 1 | 0 |
 
-Each cell also guarantees no mate within the allowance. These are separate defenses. The zeroes follow from the seven-move defense after 1.e3 above. Before Black's first check all its moves are non-checks. The one-check bound is sharp by White's forcing strategy. Both rows are exact.
+These bounds are exact and each defense also prevents mate. Until a player's first check, every move by that player is a non-check. Black can deny White a check through move four. White can force a check by move five and Black can prevent a second through six non-checks. In the reverse direction, the eight-move defense after 1.e3 gives a bound of zero even for **seven** non-checks by Black.
 
-Consequently, if either color has a forced mate from the initial position, **some branch requires at least seven non-checking moves by that color**. This also excludes strategies promising either mate or uninterrupted checking forever after at most six non-checks. Checks and non-checks may be interleaved arbitrarily. Draws without checking remain possible in principle.
+Consequently, any White mating strategy from the initial position must use **at least seven White non-checks on some branch**. Any Black mating strategy must use **at least eight Black non-checks on some branch**. These obstructions also apply to strategies promising either mate or uninterrupted checking forever. Checks and non-checks may be interleaved arbitrarily. Draws without checking remain possible in principle.
 
 ### A common first reply for Black
 
@@ -95,11 +102,11 @@ From this directory, use Bash, GCC with C++20, Python 3.12 and `chess==2.0.0`. A
 
 * `bash run.sh white` replays the first-check race, the repertoire proof and the two shorter defenses.
 * `bash run.sh black` generates and replays the Black checking strategies.
-* `bash run.sh deny` checks the twenty lower bounds.
+* `bash run.sh deny` checks the twenty original lower bounds, including seven moves after 1.e3.
 * `bash run.sh bounds` runs controls and the mixed-move searches.
 * `bash run.sh one` checks the sharp one-check bound and the common first reply.
 * `bash run.sh audit` rechecks 1...a5 using full move generation. Set `JOBS` to change the default of two parallel processes.
-* `bash run.sh eighth` rechecks the 19 defenses after 1.e3. Use `JOBS=6 bash run.sh eighth` for six parallel processes with about 2 GiB of table memory. For the opening coverage alone, run `python3 check_eighth.py --list`.
+* `bash run.sh eighth` rechecks all 49 subtrees for the eighth-move result. Use `JOBS=6 bash run.sh eighth` for six parallel processes with about 2 GiB of table memory. For the opening coverage alone, run `python3 check_eighth.py --list`.
 * `bash run.sh` runs all parts.
 
 To inspect the White forcing strategy separately, compile `g++ -std=c++20 -O3 race_white.cpp -o /tmp/white-check` and run `/tmp/white-check > /tmp/white.txt`. Each line gives the concatenated UCI history, followed by White's chosen UCI move. The first four characters select the opening. The Black strategy generator instead writes two integers per line. Each encodes 64 times the starting square plus the destination, with a1 numbered zero. Promotions add 4096 times the promotion code, from 1 for knight through 4 for queen.

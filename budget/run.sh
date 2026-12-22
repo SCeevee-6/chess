@@ -37,7 +37,8 @@ fi
 if [[ "$part" == deny || "$part" == all ]]; then
     compile deny
     while read -r m d; do
-        d=${d#>=}
+        # Reproduce the seven-move defense here. The next turn is checked by eighth.
+        if [[ "$m" == e2e3 ]]; then d=8; fi
         "$tmp/deny" "$m" "$((d-1))" >> "$tmp/deny.log"
     done < deadlines.txt
     diff -u denial.txt "$tmp/deny.log"
@@ -71,5 +72,6 @@ fi
 
 if [[ "$part" == eighth || "$part" == all ]]; then
     compile eighth
-    python3 check_eighth.py "$tmp/eighth"
+    compile qf3
+    python3 check_eighth.py "$tmp/eighth" "$tmp/qf3"
 fi

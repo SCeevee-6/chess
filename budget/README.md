@@ -31,7 +31,20 @@ For Black we ask a different question. When can Black guarantee **a check of its
 | c3, g3 | 7 |
 | e3 | At least 8 |
 
-Whether Black can force a check by move eight is open here. Only **1.e3** allows White to avoid check through Black's seventh move. The defense after 1.e3 and the White strategy that gives the first check of the game are separate. We have not proved that a single strategy achieves both.
+Only **1.e3** allows White to avoid check through Black's seventh move. The defense after 1.e3 and the White strategy that gives the first check of the game are separate. We have not proved that a single strategy achieves both.
+
+### Which Black replies work against 1.e3?
+
+The move **1...e6** remains under investigation. Against the other 19 replies, White has the following defense through Black's eighth turn. Each second move is followed by a strategy that depends on Black's later play.
+
+| Black's first move | White's second move |
+| --- | --- |
+| Na6 or Nc6 | Bd3 |
+| c5 | Be2 |
+| e5 | Nf3 |
+| The 15 remaining replies other than e6 | g3 |
+
+The [eighth-move search](eighth.cpp) handles the replies separately. It tries candidate second moves in order. After fixing the first three plies it uses the same defense recurrence as [deny.cpp](deny.cpp) for Black's seven remaining turns. The [log](eighth.txt) gives Black's first move, White's successful reply and visits to the last level, including trials that failed. The sum is 8,260,556,298 visits, including transpositions. [check_eighth.py](check_eighth.py) confirms the opening coverage and move legality using python-chess, then recomputes the subtrees with C++.
 
 ### Verification
 
@@ -49,13 +62,21 @@ Pick an attacker. Count **all** moves by that player that do not give check, inc
 | Allowed non-checking moves by the attacker | Checks Black can limit White to | Checks White can limit Black to |
 | ---: | ---: | ---: |
 | 5 | 1 | 0 |
-| 6 | 2 | 0 |
+| 6 | 1 | 0 |
 
-Each cell also guarantees no mate within the allowance. These are separate defenses. The zeroes follow from the seven-move defense after 1.e3 above. Before Black's first check all its moves are non-checks. The one-check bound is sharp by White's forcing strategy. The bound of two may be improvable.
+Each cell also guarantees no mate within the allowance. These are separate defenses. The zeroes follow from the seven-move defense after 1.e3 above. Before Black's first check all its moves are non-checks. The one-check bound is sharp by White's forcing strategy. Both rows are exact.
 
 Consequently, if either color has a forced mate from the initial position, **some branch requires at least seven non-checking moves by that color**. This also excludes strategies promising either mate or uninterrupted checking forever after at most six non-checks. Checks and non-checks may be interleaved arbitrarily. Draws without checking remain possible in principle.
 
-### Proof by bounded recursion
+### A common first reply for Black
+
+**1...a5 works after all 20 White openings.** Black can then adapt to White, preventing mate and allowing at most one White check before White makes a seventh non-checking move. Since White can always check by move five, one is the best limit Black can guarantee. The move 1...a5 has no claimed optimality for ordinary chess.
+
+[one.cpp](one.cpp) asks if White can force either mate or two checks within the allowance. At a White node, try every legal check, decreasing the number still needed, and every permitted non-check, decreasing the allowance. At a Black node the attack must work against every legal reply. With no reply, checkmate succeeds even on the first check and stalemate fails. Each White move strictly decreases the sum of the two counters. A cached failure covers a smaller non-check allowance with the same board and the same number of checks needed.
+
+The [log](one.txt) records White's opening, Black's first successful defense and calls for that opening. The search made 238,800,275 calls including repeated positions. The [controls](one_controls.cpp) check immediate mate and a position where a quiet move is necessary. The [audit](audit_one.py) restarts the solver for each opening with the check filter disabled, expanding all candidate moves on the final turn. The [rerun](full-one.txt) made 315,792,806 calls. It uses the same underlying C++ generator. Python independently checks the set of opening moves and legality of 1...a5.
+
+### General check bounds
 
 For a fixed attacking color let an attack node have arguments (q, t). We ask the defense to prevent mate with at most q further non-checks by the attacker while conceding at most t further checks. The first non-check beyond the allowance is outside the claim. Even at q = 0 the search continues on every legal check.
 
@@ -66,16 +87,19 @@ For a fixed attacking color let an attack node have arguments (q, t). We ask the
 
 Each round consumes one unit of q + t, so induction proves the returned bound. An infinite sequence of checks would have to pass a forbidden next check. Ignoring draw adjudication only extends the attacker's opportunities.
 
-[limit.cpp](limit.cpp) caches positive proofs only. Reuse requires a matching full board, a fixed attacker throughout the run, at least as many covered non-checks, and a proved bound no larger than t. Search work limits can abandon a defense. They cannot validate one. The [reported counts](bounds.txt) include repeated nodes and failed trials. The same search runs for both colors as a cross-check, giving weaker bounds for Black than the first-check computation. [controls.cpp](controls.cpp) tests a one-check position, cache direction and Fool's mate. Verification of these mixed-move bounds requires rerunning the C++ search.
+[limit.cpp](limit.cpp) caches positive proofs only. Reuse requires a matching full board, a fixed attacker throughout the run, at least as many covered non-checks, and a proved bound no larger than t. Search work limits can abandon a defense. They cannot validate one. The [reported counts](bounds.txt) include repeated nodes and failed trials. This more general search gives weaker bounds than the dedicated solvers above, including a bound of two checks for White with six non-checks. [controls.cpp](controls.cpp) tests a one-check position, cache direction and Fool's mate. Verification of these mixed-move bounds requires rerunning the C++ search.
 
 ## Replay
 
-From this directory, use Bash, GCC with C++20, Python 3.12 and `chess==2.0.0`. All C++ experiments use the [opening move generator](../opening/survival.cpp). Allow about 1 GiB RAM and several minutes for a full run.
+From this directory, use Bash, GCC with C++20, Python 3.12 and `chess==2.0.0`. All C++ experiments use the [opening move generator](../opening/survival.cpp). With the default of two workers, allow about 1 GiB RAM and up to several hours for a full run. Most of the work is in the eighth-move defense.
 
 * `bash run.sh white` replays the first-check race, the repertoire proof and the two shorter defenses.
 * `bash run.sh black` generates and replays the Black checking strategies.
 * `bash run.sh deny` checks the twenty lower bounds.
 * `bash run.sh bounds` runs controls and the mixed-move searches.
-* `bash run.sh` runs all four parts.
+* `bash run.sh one` checks the sharp one-check bound and the common first reply.
+* `bash run.sh audit` rechecks 1...a5 using full move generation. Set `JOBS` to change the default of two parallel processes.
+* `bash run.sh eighth` rechecks the 19 defenses after 1.e3. Use `JOBS=6 bash run.sh eighth` for six parallel processes with about 2 GiB of table memory. For the opening coverage alone, run `python3 check_eighth.py --list`.
+* `bash run.sh` runs all parts.
 
 To inspect the White forcing strategy separately, compile `g++ -std=c++20 -O3 race_white.cpp -o /tmp/white-check` and run `/tmp/white-check > /tmp/white.txt`. Each line gives the concatenated UCI history, followed by White's chosen UCI move. The first four characters select the opening. The Black strategy generator instead writes two integers per line. Each encodes 64 times the starting square plus the destination, with a1 numbered zero. Promotions add 4096 times the promotion code, from 1 for knight through 4 for queen.

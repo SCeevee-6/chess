@@ -89,6 +89,7 @@ bool stopAllChecks(const Board &b, int c, int q) {
   return true;
 }
 
+#ifndef DENY_LIBRARY
 int main(int argc, char **argv) {
   if (argc != 3)
     return 2;
@@ -110,3 +111,4 @@ int main(int argc, char **argv) {
   for (int j = d - 1; j >= 0; j--)
     cout << j << " " << visited[j] << " " << reuses[j] << "\n";
 }
+#endif

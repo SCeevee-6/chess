@@ -5,7 +5,7 @@ The long-term question is whether White or Black can force a win from the standa
 | Experiment | Result | Scope |
 | --- | --- | --- |
 | [Checks from the opening](budget/) | Exactly four openings let White force the first check by move five. [Replay 1.e3](budget/first-check.pgn). In a separate strategy, 1.e3 lets White avoid check through Black's seventh move. | Adversarial from the start. See the [opening table](budget/#first-check-from-the-opening) for all 20 moves. |
-| [Non-checking moves](budget/) | Any forced mate from the start would require at least seven non-checking moves by the attacker on some line. | Checks and non-checks can occur in any order. |
+| [Non-checking moves](budget/#how-many-non-checking-moves-must-a-mating-attack-use) | Before the attacker's seventh non-checking move, White can force exactly one check and Black can force none. Neither can force mate. | 1...a5 works against every opening for the Black defense. Checks can occur anywhere in the sequence. |
 | [Quiet move](quiet/) | Six setup plies suffice and are necessary for a quiet move followed by forced checks until mate or indefinitely. | Cooperative setup, then adversarial play. [Replay 4.Qh5!](quiet/witness.pgn) |
 | [Perpetual check](perpetual/) | Exactly 53 five-ply histories permit forced perpetual check. No shorter setup suffices. | Cooperative setup, then adversarial play. Checkmate is excluded from the objective. |
 | [Entry obstruction](entry/) | Either player can permanently avoid both the saved perpetual-check positions and the pawn walls. | Exact pawn-removal times of three White moves and four Black moves. |

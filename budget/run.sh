@@ -6,8 +6,8 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 part=${1:-all}
 case "$part" in
-    white|black|deny|bounds|all) ;;
-    *) echo "Choose white, black, deny, bounds or all" >&2; exit 2 ;;
+    white|black|deny|bounds|one|audit|eighth|all) ;;
+    *) echo "Choose white, black, deny, bounds, one, audit, eighth or all" >&2; exit 2 ;;
 esac
 compile(){
     g++ -std=c++20 -O3 -march=native "$1.cpp" -o "$tmp/$1"
@@ -52,4 +52,24 @@ if [[ "$part" == bounds || "$part" == all ]]; then
     "$tmp/limit" 1 6 4 >> "$tmp/log"
     diff -u bounds.txt "$tmp/log"
     echo "Check bounds verified"
+fi
+
+if [[ "$part" == one || "$part" == all ]]; then
+    compile one_controls
+    "$tmp/one_controls"
+    compile one
+    "$tmp/one" > "$tmp/one.log"
+    diff -u one.txt "$tmp/one.log"
+    echo "One-check bound verified"
+fi
+if [[ "$part" == audit || "$part" == all ]]; then
+    g++ -std=c++20 -O3 -march=native -DFULL_MOVES one.cpp -o "$tmp/full"
+    python3 audit_one.py "$tmp/full" > "$tmp/full.log"
+    diff -u full-one.txt "$tmp/full.log"
+    cat "$tmp/full.log"
+fi
+
+if [[ "$part" == eighth || "$part" == all ]]; then
+    compile eighth
+    python3 check_eighth.py "$tmp/eighth"
 fi

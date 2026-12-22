@@ -2,6 +2,8 @@
 
 [Prior work and claim audit](PRIOR_WORK.md) identifies historical results and distinguishes them from the narrower questions tested here.
 
+[Research map](RESEARCH_MAP.md) connects existing solvers, tablebases and proof methods to the next experiments after pawn loss.
+
 The long-term question is whether White or Black can force a win from the standard starting position. **The initial position remains unsolved.** These experiments test ways to certify a strategy against all legal replies.
 
 | Experiment | Result | Scope |

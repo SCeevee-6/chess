@@ -1,0 +1,34 @@
+attacker White nonchecks 5 check bound 1
+remaining expanded reused
+5 1 0
+4 25 0
+3 499 154
+2 9583 5209
+1 268317 111993
+0 14262555 3820221
+attacker Black nonchecks 5 check bound 1
+remaining expanded reused
+5 2 0
+4 50 2
+3 1274 113
+2 33251 6670
+1 1028938 320704
+0 54631279 11105130
+attacker White nonchecks 6 check bound 2
+remaining expanded reused
+6 1 0
+5 22 0
+4 556 37
+3 11362 4553
+2 249827 120465
+1 6545341 3362636
+0 318217925 113229443
+attacker Black nonchecks 6 check bound 4
+remaining expanded reused
+6 1 0
+5 20 0
+4 461 24
+3 10967 2294
+2 250769 85235
+1 5460606 3188740
+0 142634134 83669204

@@ -1,0 +1,108 @@
+a2a3 no Black check through move 4
+3 1 0
+2 32 0
+1 875 26
+0 17411 0
+a2a4 no Black check through move 4
+3 1 0
+2 26 0
+1 793 47
+0 17042 0
+b1a3 no Black check through move 5
+4 1 0
+3 26 0
+2 856 54
+1 17830 1212
+0 345142 0
+b1c3 no Black check through move 5
+4 1 0
+3 26 0
+2 880 66
+1 18975 1117
+0 361745 0
+b2b3 no Black check through move 4
+3 1 0
+2 26 0
+1 802 41
+0 17389 0
+b2b4 no Black check through move 4
+3 1 0
+2 26 0
+1 844 24
+0 17147 0
+c2c3 no Black check through move 6
+5 1 0
+4 55 0
+3 1627 21
+2 20973 1369
+1 442659 49303
+0 10638424 0
+c2c4 no Black check through move 5
+4 1 0
+3 49 0
+2 1413 55
+1 23765 1174
+0 472389 0
+d2d3 no Black check through move 2
+1 1 0
+0 24 0
+d2d4 no Black check through move 5
+4 1 0
+3 24 0
+2 787 44
+1 18147 1816
+0 431925 0
+e2e3 no Black check through move 7
+6 1 0
+5 87 0
+4 2873 64
+3 40786 1622
+2 633127 52224
+1 12034469 1488950
+0 272128717 0
+e2e4 no Black check through move 5
+4 1 0
+3 94 0
+2 2845 25
+1 25192 836
+0 419657 0
+f2f3 no Black check through move 2
+1 1 0
+0 30 0
+f2f4 no Black check through move 3
+2 1 0
+1 42 0
+0 972 0
+g1f3 no Black check through move 4
+3 1 0
+2 28 0
+1 831 31
+0 15997 0
+g1h3 no Black check through move 4
+3 1 0
+2 28 0
+1 823 35
+0 15983 0
+g2g3 no Black check through move 6
+5 1 0
+4 68 0
+3 1935 28
+2 28927 1036
+1 569937 44673
+0 12597969 0
+g2g4 no Black check through move 5
+4 1 0
+3 60 0
+2 1749 33
+1 24579 1112
+0 459377 0
+h2h3 no Black check through move 4
+3 1 0
+2 28 0
+1 860 25
+0 17490 0
+h2h4 no Black check through move 4
+3 1 0
+2 28 0
+1 868 26
+0 17000 0

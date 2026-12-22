@@ -1,0 +1,5 @@
+b1a3 5 pairs 2052 [('Black check', 525), ('missed', 1438)]
+b1c3 5 pairs 3083 [('Black check', 655), ('missed', 2301)]
+e2e4 5 pairs 15729 [('Black check', 3523), ('missed', 11675)]
+e2e3 5 pairs 215920 [('safe', 855320)]
+e2e3 6 pairs 152475 [('Black check', 20002), ('missed', 127472)]

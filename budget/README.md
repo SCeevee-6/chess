@@ -18,6 +18,17 @@ The [full PGN](first-check.pgn) covers 2,403 terminal histories. Follow this tab
 
 Three distinct moves, counted as origin and destination pairs, are necessary. After **1...e6**, the only possible second move meeting the objective is Qh5. After **1...g6**, White must choose from Bb5, Qf3 and Qg4. After **1...Nf6**, White must choose from Na3 and Nc3. The three sets are disjoint. The computer proof gives Black a refutation for every move outside the indicated set. It does not need every move inside a set to work.
 
+### Combining attack and defense
+
+**White can guarantee a check by move five and simultaneously prevent Black from checking through Black's fifth move. Only 1.e3 works. Extending the defensive guarantee to Black's sixth move is impossible under the same attacking deadline.**
+
+1. Either joint guarantee would win the first-check race, so the four-opening classification above eliminates 16 possible starts.
+2. After 1.Na3 or 1.Nc3 Black plays 1...Na6. After 1.e4 Black plays 1...e6. In each case, Black can either check by move five or leave White without any check through White's fifth turn.
+3. After 1.e3 the White strategy covers every Black reply through move five. In particular, after 1...e6 it plays 2.Qh5.
+4. To defeat the stronger guarantee after 1.e3, Black plays 1...e6. The Black strategy then either checks by move six or prevents White from checking through White's fifth turn. Thus no single strategy gives White both the five-move attack and the eight-move defense described below.
+
+[joint.cpp](joint.cpp) generates these strategies. [check_joint.py](check_joint.py) verifies the move streams with python-chess, tracks whether White has checked, and expands every opposing move. For the White strategy, the stream starts after 1.e3 and pairs each Black move with White's response. The checker generates the final Black turn. For the Black strategies, pairs are in White-Black order. A zero instead of a Black move is accepted only after White's fifth turn passes without a White check. The [replay log](joint.txt) covers 215,920 pairs in the White strategy and 173,339 in the four Black strategies. The earlier PGN addresses the first-check race alone.
+
 ### Black's first check
 
 For Black we ask a different question. When can Black guarantee **a check of its own**, even if White checks first? The first five rows give the smallest such move number. The last gives a lower bound. White can prevent Black from checking through the preceding move. The opening move is fixed, and White plays adversarially from move two.
@@ -100,6 +111,7 @@ Each round consumes one unit of q + t, so induction proves the returned bound. A
 
 From this directory, use Bash, GCC with C++20, Python 3.12 and `chess==2.0.0`. All C++ experiments use the [opening move generator](../opening/survival.cpp). With the default of two workers, allow about 1 GiB RAM and up to several hours for a full run. Most of the work is in the eighth-move defense.
 
+* `bash run.sh joint` verifies the joint result using the four-opening classification.
 * `bash run.sh white` replays the first-check race, the repertoire proof and the two shorter defenses.
 * `bash run.sh black` generates and replays the Black checking strategies.
 * `bash run.sh deny` checks the twenty original lower bounds, including seven moves after 1.e3.

@@ -6,8 +6,8 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 part=${1:-all}
 case "$part" in
-    white|black|deny|bounds|one|audit|eighth|all) ;;
-    *) echo "Choose white, black, deny, bounds, one, audit, eighth or all" >&2; exit 2 ;;
+    white|black|deny|bounds|one|audit|eighth|joint|all) ;;
+    *) echo "Choose white, black, deny, bounds, one, audit, eighth, joint or all" >&2; exit 2 ;;
 esac
 compile(){
     g++ -std=c++20 -O3 -march=native "$1.cpp" -o "$tmp/$1"
@@ -74,4 +74,14 @@ if [[ "$part" == eighth || "$part" == all ]]; then
     compile eighth
     compile qf3
     python3 check_eighth.py "$tmp/eighth" "$tmp/qf3"
+fi
+
+if [[ "$part" == joint || "$part" == all ]]; then
+    compile joint
+    for m in b1a3 b1c3 e2e4 e2e3; do
+        "$tmp/joint" 5 "$m" | python3 check_joint.py 5 "$m" >> "$tmp/joint.log"
+    done
+    "$tmp/joint" 6 e2e3 | python3 check_joint.py 6 e2e3 >> "$tmp/joint.log"
+    diff -u joint.txt "$tmp/joint.log"
+    echo "Joint checking deadlines verified"
 fi

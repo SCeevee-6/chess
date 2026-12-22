@@ -1,0 +1,2 @@
+50 choices, 25 initial replies, mate leaves by number of checks [(1, 23), (3, 1), (4, 3), (5, 6), (7, 2)]
+Seven histories, three boards, all fail by check seven

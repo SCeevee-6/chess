@@ -1,0 +1,7 @@
+d2d3 d7d5 e1d2 e7e5 d2e3 f8b4
+d2d3 e7e5 e1d2 d7d5 d2e3 f8b4
+d2d3 e7e5 e1d2 f8b4 d2e3 d7d5
+e2e4 e7e5 e1e2 f7f5 e2f3 d8h4
+e2e4 e7e5 e1e2 d8h4 e2f3 f7f5
+e2e4 e7e5 e1e2 d8h4 e2f3 g8f6
+e2e4 f7f5 e1e2 e7e5 e2f3 d8h4

@@ -1,0 +1,2 @@
+Kc7 Nc3 Kd7 Ne4 dxe4 d5 e3 d6 e2 Kd2 e1=Q+
+Kd3 Qxf1+ Kd4 Qd1+ Bd2 Qxd2#

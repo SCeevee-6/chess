@@ -1,0 +1,1 @@
+c4 Nc6 Qa4 a6 Qxa6 Nh6 Qxa8 b5 Qxc6 Ng4 Qe4 Ne5 Qxe5 g6 Qxh8 d5 Qxf8+ Kd7 Qxd8+ Kxd8 a4 c6 a5 e6 b4 f5 c5 h5 d4 Kc7 e4 Kd7 e5 Kc7 f4 Kd7 g4 Kc7 g5 Kd7 h4
